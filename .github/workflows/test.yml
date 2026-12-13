@@ -16,8 +16,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python: ['3.9', '3.13']
+        # setup-python has no 3.9 build for the current Ubuntu runner image,
+        # so the oldest supported version is covered on macOS.
+        include:
+          - { os: macos-latest, python: '3.9' }
+          - { os: macos-latest, python: '3.13' }
+          - { os: ubuntu-latest, python: '3.10' }
+          - { os: ubuntu-latest, python: '3.13' }
     steps:
       - uses: actions/checkout@v5
         with:
