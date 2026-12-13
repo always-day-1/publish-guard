@@ -1,0 +1,66 @@
+# Reusable workflow: mount publish-guard on any repository with a few lines.
+#
+#   jobs:
+#     publish-guard:
+#       uses: always-day-1/publish-guard/.github/workflows/publish-guard-reusable.yml@v1
+#
+# The required status check created by this job is named "publish-guard / publish-guard".
+name: publish-guard (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      presets:
+        type: string
+        default: generic,bytedance
+      config:
+        type: string
+        default: ''
+      extra_rules_file:
+        type: string
+        default: ''
+      fail_on_hit:
+        type: boolean
+        default: true
+      scan_pr_metadata:
+        type: boolean
+        default: true
+      history:
+        type: string
+        default: auto
+      runs_on:
+        type: string
+        default: ubuntu-latest
+    secrets:
+      extra_rules:
+        description: Personal / private rules (YAML or JSON) kept in a repository or organization secret.
+        required: false
+    outputs:
+      hits:
+        description: Number of hits.
+        value: ${{ jobs.publish-guard.outputs.hits }}
+
+permissions:
+  contents: read
+
+jobs:
+  publish-guard:
+    name: publish-guard
+    runs-on: ${{ inputs.runs_on }}
+    outputs:
+      hits: ${{ steps.guard.outputs.hits }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: guard
+        uses: always-day-1/publish-guard@v1
+        with:
+          presets: ${{ inputs.presets }}
+          config: ${{ inputs.config }}
+          extra-rules: ${{ secrets.extra_rules }}
+          extra-rules-file: ${{ inputs.extra_rules_file }}
+          fail-on-hit: ${{ inputs.fail_on_hit }}
+          scan-pr-metadata: ${{ inputs.scan_pr_metadata }}
+          history: ${{ inputs.history }}

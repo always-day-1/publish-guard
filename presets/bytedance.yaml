@@ -1,0 +1,48 @@
+# publish-guard preset: bytedance
+#
+# Public enterprise identifiers only: company names, public domains, publicly
+# documented tool names and the public app-id format of the Lark / Feishu open
+# platform. It deliberately contains no personal names, host names or
+# non-public project code names - those belong in each contributor's own
+# personal rule file (see README, "Personal rules").
+
+name: bytedance
+description: Public ByteDance / Lark / Feishu company, domain and tool identifiers.
+
+rules:
+  - id: bytedance.company
+    label: enterprise name
+    terms:
+      - bytedance
+      - 字节跳动
+      - 字节
+
+  - id: bytedance.domain
+    label: enterprise domain
+    regexes:
+      - '\bbyted(?![a-z])'
+      - '\bbytedance\.(?:com|net|org|cn)'
+      - '\bbyteintl\.(?:com|net)'
+      - '\bfeishu(?:cdn)?\.(?:cn|com|net)'
+      - '\blarksuite\.com'
+      - '\blarkoffice\.com'
+
+  - id: bytedance.product
+    label: enterprise tool name
+    terms:
+      - bytedcli
+      - larkoffice
+      - larksuite
+      - feishu
+      - 飞书
+      - lark-cli
+      - larkx
+      - corplink
+
+  - id: bytedance.product-word
+    label: enterprise tool name
+    regex: '\blark\b'
+
+  - id: bytedance.app-id
+    label: open platform app id
+    regex: '\bcli_[a-f0-9]{16}\b'

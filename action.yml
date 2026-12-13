@@ -1,0 +1,61 @@
+name: publish-guard
+description: Block personal data, credentials and internal identifiers in pull requests and pushes.
+author: always-day-1
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  presets:
+    description: Comma separated presets, merged with the presets named in the repository config.
+    required: false
+    default: generic,bytedance
+  config:
+    description: Repository config file (default .publish-guard.yaml when it exists).
+    required: false
+    default: ''
+  extra-rules:
+    description: Personal / private rules as YAML or JSON text, usually passed from a secret. Never echoed.
+    required: false
+    default: ''
+  extra-rules-file:
+    description: Path to an extra rule file on the runner.
+    required: false
+    default: ''
+  fail-on-hit:
+    description: Fail the step when there are hits.
+    required: false
+    default: 'true'
+  scan-pr-metadata:
+    description: Scan the pull request title and body.
+    required: false
+    default: 'true'
+  history:
+    description: "Commit range: auto (PR base..head / push before..after), full, or none."
+    required: false
+    default: auto
+  working-directory:
+    description: Directory of the git checkout to scan.
+    required: false
+    default: '.'
+
+outputs:
+  hits:
+    description: Number of hits.
+    value: ${{ steps.scan.outputs.hits }}
+
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        PG_PRESETS: ${{ inputs.presets }}
+        PG_CONFIG: ${{ inputs.config }}
+        PG_EXTRA_RULES: ${{ inputs.extra-rules }}
+        PG_EXTRA_RULES_FILE: ${{ inputs.extra-rules-file }}
+        PG_FAIL_ON_HIT: ${{ inputs.fail-on-hit }}
+        PG_SCAN_PR_METADATA: ${{ inputs.scan-pr-metadata }}
+        PG_HISTORY: ${{ inputs.history }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/action-run.sh"

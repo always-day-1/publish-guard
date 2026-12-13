@@ -1,0 +1,80 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: unit (${{ matrix.os }}, python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ['3.9', '3.13']
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit and end-to-end tests
+        run: python -W error::ResourceWarning -m unittest discover -s tests -t . -v
+
+  action-e2e:
+    name: action end-to-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: publish-guard
+          persist-credentials: false
+      - name: Build a synthetic leaking repository
+        run: |
+          # Samples are assembled at runtime so this workflow file stays clean.
+          email="jane.doe"; email+="@corp-mail.io"
+          token="gh"; token+="p_A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5A1b2C3d4E5"
+          mkdir leaky && cd leaky
+          git init -q && git symbolic-ref HEAD refs/heads/main
+          git config user.name ci && git config user.email "1+ci@users.noreply.github.com"
+          printf 'owner %s\n' "$email" > owner.txt
+          printf 'tok %s\n' "$token" > config.txt
+          git add -A && git commit -q -m "synthetic leak"
+          echo "LEAK_EMAIL=$email" >> "$GITHUB_ENV"
+          echo "LEAK_TOKEN=$token" >> "$GITHUB_ENV"
+      - id: report
+        name: Run the action without failing
+        uses: ./publish-guard
+        with:
+          working-directory: leaky
+          history: none
+          fail-on-hit: 'false'
+      - id: gate
+        name: Run the action as a gate
+        continue-on-error: true
+        uses: ./publish-guard
+        with:
+          working-directory: leaky
+          history: none
+      - name: Check outcome and redaction
+        env:
+          HITS: ${{ steps.report.outputs.hits }}
+          GATE: ${{ steps.gate.outcome }}
+        run: |
+          test "$HITS" -ge 4 || { echo "expected hits, got '$HITS'"; exit 1; }
+          test "$GATE" = failure || { echo "gate should fail, got '$GATE'"; exit 1; }
+          cd leaky
+          python3 ../publish-guard/bin/publish-guard --format github > ../out.txt 2>&1 || true
+          cat ../out.txt
+          if grep -F -e "$LEAK_EMAIL" -e "$LEAK_TOKEN" ../out.txt; then
+            echo "raw leak printed"; exit 1
+          fi
+          grep -q '::error file=owner.txt,line=1' ../out.txt
+          grep -q 'does NOT guarantee 100% coverage' ../out.txt

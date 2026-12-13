@@ -1,0 +1,26 @@
+# publish-guard configuration for the publish-guard repository itself.
+#
+# The enterprise preset necessarily contains the public identifiers it blocks,
+# and the README / action defaults must name that preset. The exemptions below
+# are therefore scoped to the enterprise rules ("bytedance.*") only:
+# credential, key, email, IP, structure and personal rules still apply to
+# every file, including the preset and the test fixtures.
+
+presets: generic,bytedance
+
+allow_paths:
+  # The preset file is the rule definition itself.
+  - path: presets/bytedance.yaml
+    rules: [bytedance.*]
+  # Synthetic samples used by the tests.
+  - path: tests/fixtures/**
+    rules: [bytedance.*]
+
+# Literal references to the preset by name (README, action defaults, this file).
+allow_values:
+  - value: presets/bytedance.yaml
+    rules: [bytedance.*]
+  - value: generic,bytedance
+    rules: [bytedance.*]
+  - value: bytedance.*
+    rules: [bytedance.*]

@@ -1,0 +1,14 @@
+Synthetic samples for the enterprise preset tests (exempted for bytedance.* rules only).
+company: ByteDance
+domain: https://code.byted.org/group/project
+domain2: mail.bytedance.net
+tool: bytedcli login
+tool2: open larkoffice docs
+tool3: feishu bot
+tool4: lark-cli send
+tool5: larkx build
+tool6: corplink connect
+word: Lark calendar
+cjk: 字节跳动 飞书
+app: cli_0123456789abcdef
+negative: larkspur skylark meadowlark

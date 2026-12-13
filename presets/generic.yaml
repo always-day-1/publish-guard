@@ -1,0 +1,111 @@
+# publish-guard preset: generic
+#
+# Baseline for personal data and credentials that should never reach a public
+# repository. Patterns are matched case-insensitively unless a rule sets
+# case_sensitive: true. Matched values are never printed, only rule ids.
+
+name: generic
+description: Emails, IP addresses, UUIDs, key material, API tokens and credential assignments.
+
+rules:
+  - id: generic.email
+    label: email address
+    kind: email
+    regex: '[A-Z0-9.!#$%&''*+/=?^_`{|}~-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+(?![A-Z0-9_-])'
+
+  - id: generic.ipv4
+    label: IPv4 address
+    kind: ipv4
+    regex: '(?<![0-9.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9]|\.[0-9])'
+
+  - id: generic.ipv6
+    label: IPv6 address
+    kind: ipv6
+    regex: '(?<![\w:])(?:[a-f0-9]{0,4}:){2,7}[a-f0-9]{0,4}(?:%[\w.-]+)?(?![\w:])'
+
+  - id: generic.uuid
+    label: UUID
+    regex: '\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b'
+
+  - id: generic.key-material
+    label: private key material
+    case_sensitive: true
+    regex: '\bPRIVATE\s+KEY\b'
+
+  - id: generic.token
+    label: API token
+    regexes:
+      - '\bs[k]-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}'
+      - '\bg[h][pousr]_[A-Za-z0-9_]{20,}'
+      - '\bgithub_pat_[A-Za-z0-9_]{20,}'
+      - '\bglpat-[A-Za-z0-9_-]{20,}'
+      - '\bxox[abprs]-[A-Za-z0-9-]{10,}'
+      - '\b(?:AKIA|ASIA)[A-Z0-9]{16}\b'
+      - '\bAIza[0-9A-Za-z_-]{35}'
+      - '\bya29\.[0-9A-Za-z_.-]{20,}'
+      - '\b(?:sk|rk)_live_[0-9A-Za-z]{16,}'
+      - '\bnpm_[A-Za-z0-9]{36}\b'
+      - '\bpypi-[A-Za-z0-9_-]{50,}'
+      - '\bhf_[A-Za-z0-9]{30,}'
+      - '\beyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}'
+      - '\b(?:ssh-rsa|ssh-dss|ssh-ed25519|ecdsa-sha2-nistp[0-9]+)\s+AAAA[A-Za-z0-9+/]{40,}={0,3}'
+
+  - id: generic.credential-assignment
+    label: credential assignment
+    kind: assignment
+    regex: '(?<![\w-])["'']?(?:api[_-]?key|api[_-]?secret|access[_-]?token|auth[_-]?token|refresh[_-]?token|client[_-]?secret|secret[_-]?key|private[_-]?key|public[_-]?key|short[_-]?id|passwd|password|bearer)["'']?\s*[:=]\s*["'']?(?:bearer\s+)?([A-Z0-9][A-Z0-9_./+=-]{7,})(?![\w-])|\bbearer\s+([A-Z0-9][A-Z0-9_./+=-]{15,})(?![\w-])'
+
+# Documentation-only and no-reply addresses (domains, full addresses or *.suffix).
+allow_emails:
+  - example.com
+  - example.org
+  - example.net
+  - '*.example'
+  - '*.test'
+  - '*.invalid'
+  - '*.localhost'
+  - users.noreply.github.com
+  - noreply@github.com
+  - noreply@anthropic.com
+
+# RFC 5737 documentation ranges, loopback and the unspecified address.
+allow_ipv4:
+  - 192.0.2.0/24
+  - 198.51.100.0/24
+  - 203.0.113.0/24
+  - 127.0.0.0/8
+  - 0.0.0.0/32
+
+# Unspecified, loopback and the RFC 3849 documentation prefix.
+allow_ipv6:
+  - '::/128'
+  - '::1/128'
+  - 2001:db8::/32
+
+# Safe placeholder values for credential assignments (lower-case glob patterns).
+placeholders:
+  - required
+  - optional
+  - placeholder
+  - '*placeholder*'
+  - changeme
+  - change-me
+  - redacted
+  - '<*>'
+  - 'your*'
+  - 'example*'
+  - 'dummy*'
+  - 'fake*'
+  - 'sample*'
+  - 'test-secret*'
+  - 'xxxx*'
+  - 'os.environ*'
+  - 'os.getenv*'
+  - 'process.env*'
+  - 'secrets.*'
+  - 'env.*'
+  - 'vars.*'
+  - 'settings.*'
+  - 'config.*'
+  - 'self.*'
+  - 'args.*'
